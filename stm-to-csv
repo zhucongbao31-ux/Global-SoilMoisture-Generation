@@ -1,0 +1,46 @@
+import csv
+import os
+
+# 假设 .stm 文件中的数据以空格或其他分隔符分隔，具体分隔符你可以根据实际情况调整
+def convert_stm_to_csv(stm_filepath, csv_folder):
+    # 检查输出目录是否存在，如果不存在则创建它
+    if not os.path.exists(csv_folder):
+        os.makedirs(csv_folder)
+
+    # 获取文件名并构建目标 CSV 文件路径
+    filename = os.path.basename(stm_filepath)
+    csv_filename = os.path.splitext(filename)[0] + ".csv"
+    csv_filepath = os.path.join(csv_folder, csv_filename)
+
+    # 打开 .stm 文件并读取内容
+    with open(stm_filepath, 'r', encoding='utf-8') as stm_file:
+        stm_data = stm_file.readlines()
+    
+    # 处理数据，将每一行按空格或其他分隔符分隔为列表
+    processed_data = [line.strip().split() for line in stm_data]
+    
+    # 将处理后的数据写入 CSV 文件
+    with open(csv_filepath, 'w', newline='', encoding='utf-8') as csv_file:
+        csv_writer = csv.writer(csv_file)
+        csv_writer.writerows(processed_data)
+
+    print(f'文件已成功转换为 CSV 格式并保存到 {csv_filepath}')
+
+# 遍历文件夹中的所有 .stm 文件并转换为 .csv
+def convert_all_stm_in_folder(root_folder, target_folder):
+    # 遍历根文件夹及所有子文件夹
+    for dirpath, dirnames, filenames in os.walk(root_folder):
+        # 构造目标子文件夹路径，保持原有结构
+        relative_path = os.path.relpath(dirpath, root_folder)
+        target_dir = os.path.join(target_folder, relative_path)
+        
+        # 遍历每个文件，如果是 .stm 文件，则调用转换函数
+        for filename in filenames:
+            if filename.endswith(".stm"):
+                stm_filepath = os.path.join(dirpath, filename)
+                convert_stm_to_csv(stm_filepath, target_dir)
+
+# 示例使用
+root_folder = r"H:\zcb\ISMN\0-5_1989-1996\ys"  # 输入文件夹
+target_folder = r"H:\zcb\ISMN\0-5_1989-1996\csv"  # 输出 CSV 文件的目标文件夹
+convert_all_stm_in_folder(root_folder, target_folder)
